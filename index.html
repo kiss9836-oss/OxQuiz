@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>객관식 퀴즈 공부</title>
+<style>
+:root{--bg:#f4f5f2;--card:#fff;--tx:#1d2320;--mut:#667068;--bd:#dde1db;--ok:#1a7f4b;--bad:#d6336c;--ac:#24342b;--hl:#fff1a8;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root{--bg:#121512;--card:#1b201c;--tx:#eaefe9;--mut:#9aa59c;--bd:#2c342d;--ok:#5fd394;--bad:#ff7aa8;--ac:#dfe9e0;--hl:#5b4c00}}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.6 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:22px;margin:6px 0 4px}
+p.sub{color:var(--mut);margin:0 0 16px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+textarea{width:100%;min-height:170px;border:1px solid var(--bd);border-radius:10px;padding:12px;font:inherit;font-size:15px;background:var(--bg);color:var(--tx);resize:vertical}
+label.file{display:block;margin-top:10px;font-size:14px;color:var(--mut)}
+input[type=file]{margin-top:4px;width:100%;font-size:14px}
+select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:13px 16px;background:var(--ac);color:var(--bg);font-weight:600}
+button.ghost{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+button.full{width:100%;margin-top:12px}
+.row{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14px;flex-wrap:wrap}
+.bar{height:6px;background:var(--bd);border-radius:3px;overflow:hidden;margin-bottom:6px}
+.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .25s}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin-bottom:12px}
+.lv{border:1px solid var(--bd);border-radius:20px;padding:0 9px;font-size:12px}
+.stmt{font-size:18px;line-height:1.6;font-weight:700;margin:6px 0 14px;word-break:keep-all}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--bg);color:var(--tx);border:1.5px solid var(--bd);font-weight:400;font-size:15px;padding:12px;margin-bottom:9px;line-height:1.55}
+.opt b{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--mut);display:flex;align-items:center;justify-content:center;font-size:15px}
+.opt.pick b,.opt.bad b{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.ok{border-color:var(--ok)}.opt.ok b{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad)}
+.opt:disabled{opacity:1}
+.res{border-left:5px solid var(--ok);padding-left:12px;margin-top:16px}
+.res.bad{border-color:var(--bad)}
+.res h3{margin:0 0 6px;font-size:17px}
+.res .src{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:15px;margin:8px 0}
+mark{background:var(--hl);color:inherit;padding:0 2px;border-radius:3px}
+.rel{font-size:14px;color:var(--mut);margin:12px 0 4px;font-weight:600}
+.rel div{background:var(--bg);border-radius:10px;padding:9px 12px;margin-bottom:6px;color:var(--tx);font-weight:400}
+details{margin-top:12px;font-size:14px}summary{cursor:pointer;color:var(--mut)}
+.big{font-size:44px;font-weight:800;margin:4px 0}
+.wr{border-top:1px solid var(--bd);padding:10px 0;font-size:15px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+
+<section id="home">
+  <h1>객관식 퀴즈 공부</h1>
+  <p class="sub">자료를 넣으면 5지선다 문제를 만들어요. 번호를 눌러 마킹하면 바로 채점하고, 틀리면 이유와 함께 볼 자료를 보여줘요.</p>
+  <div class="card">
+    <textarea id="src" placeholder="여기에 공부 자료를 붙여넣으세요. (문장이 10개 이상이면 좋아요)"></textarea>
+    <label class="file">또는 PDF·PPT·텍스트 파일(.pdf, .pptx, .txt, .md) 불러오기
+      <input type="file" id="file" accept=".pdf,.pptx,.txt,.md,.csv,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation,text/plain">
+    </label>
+    <div class="sub" id="fs" style="margin:8px 0 0"></div>
+    <div class="row">문제 수
+      <select id="cnt"><option>10</option><option>20</option><option>30</option></select>
+      수준
+      <select id="lv"><option value="0">1·2수준 섞어서</option><option value="1">1수준 (옳은 것 고르기)</option><option value="2">2수준 (옳지 않은 것 고르기)</option></select>
+    </div>
+    <button class="full" id="start">퀴즈 시작</button>
+    <details>
+      <summary>AI로 문제 만들기 (훨씬 정확해요)</summary>
+      <p>Groq API 키(console.groq.com에서 무료 발급)를 넣으면 AI가 핵심만 골라 문제와 해설을 만들어요. 키는 이 휴대폰 브라우저에만 저장돼요. 자료는 앞 8,000자, 문제는 최대 20개까지 사용해요.</p>
+      <label style="display:block;margin:8px 0"><input type="checkbox" id="useAi"> AI 모드 사용</label>
+      <input type="password" id="key" placeholder="gsk_..." autocomplete="off" style="width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit">
+    </details>
+    <details>
+      <summary>AI 문제(JSON) 직접 붙여넣기</summary>
+      <p>Claude 같은 AI에게 자료와 요청문을 보내 받은 JSON을 위 입력칸에 붙여넣고 시작하면 그대로 진행돼요.</p>
+      <button class="ghost" id="copyP">요청문 복사</button>
+    </details>
+  </div>
+</section>
+
+<section id="quiz" class="hide">
+  <div class="bar"><i id="pb"></i></div>
+  <div class="meta"><span id="pn"></span><span><span class="lv" id="plv"></span> <span id="ps"></span></span></div>
+  <div class="card">
+    <div class="stmt" id="st"></div>
+    <div id="opts"></div>
+    <div id="res" class="hide"></div>
+    <button class="full hide" id="next">다음 문제</button>
+  </div>
+</section>
+
+<section id="end" class="hide">
+  <div class="card">
+    <div>결과</div><div class="big" id="sc"></div><div id="sm" class="sub"></div>
+    <button class="full" id="retryW">틀린 문제만 다시 풀기</button>
+    <button class="full ghost" id="home2">처음으로</button>
+  </div>
+  <div class="card" id="wl"></div>
+</section>
+
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const STOP=new Set(['있다','없다','한다','하는','경우','통해','대한','위해','그리고','하지만','때문','또는','이러한','그러나','따라서','있는','있으며','것이','것은','수도','등의','하여','되는','된다','이다']);
+const PART=/(으로써|으로서|에게서|으로|에서|에게|까지|부터|처럼|보다|이며|이고|하는|한다|된다|은|는|이|가|을|를|의|에|와|과|도|로|만)$/;
+const ANTI=[['증가','감소'],['높','낮'],['크','작'],['많','적'],['빠르','느리'],['있다','없다'],['가능','불가능'],['최대','최소'],['이전','이후'],['앞','뒤'],['위','아래'],['장점','단점'],['긍정','부정'],['상승','하락'],['확대','축소']];
+const END=/([.!?。]|[다요음함임됨죠까])["'”’)\]]?$/;
+let sents=[],df={},qs=[],i=0,score=0,wrong=[],answered=false;
+
+const strip=w=>{const r=w.replace(PART,'');return r.length>=2?r:w};
+const toks=s=>[...new Set((s.match(/[가-힣A-Za-z0-9]{2,}/g)||[]).map(strip).filter(w=>!STOP.has(w)))];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+
+function parse(text){
+  const raw=text.replace(/\r/g,'').split(/\n+/).map(l=>l.replace(/^[\s\-\*•#>]+/,'').replace(/^\d+[\.\)]\s+/,'').trim()).filter(Boolean);
+  const merged=[];let buf='';
+  raw.forEach(l=>{
+    if(!END.test(l)&&l.length<25){if(buf){merged.push(buf);buf=''}return}
+    buf=buf?buf+' '+l:l;
+    if(END.test(l)){merged.push(buf);buf=''}
+  });
+  if(buf)merged.push(buf);
+  return merged.flatMap(l=>{
+    l=l.replace(/(\d)\.(\d)/g,'$1\u0001$2');
+    return (l.match(/[^.!?。]+[.!?。]?/g)||[]).map(s=>s.replace(/\u0001/g,'.').trim());
+  }).filter(s=>s.length>=12&&s.length<=220&&END.test(s)&&s.split(/\s+/).length>=3);
+}
+
+function mutate(s){
+  for(const w of shuffle(['num','anti','swap'])){
+    if(w==='num'){
+      const m=s.match(/\d+(\.\d+)?/g);
+      if(m){const n=rnd(m);const v=Number(n);
+        let alt=rnd([v+1,v+2,v*2,Math.max(0,v-1),v+10].filter(x=>x!==v&&x>=0));
+        alt=Number.isInteger(v)?String(Math.round(alt)):String(+alt.toFixed(1));
+        if(alt!==n)return{t:s.replace(n,alt),from:n,to:alt};}
+    }
+    if(w==='anti'){
+      for(const p of shuffle(ANTI))for(const [a,b] of [p,[p[1],p[0]]])
+        if(s.includes(a))return{t:s.replace(a,b),from:a,to:b};
+    }
+    if(w==='swap'){
+      const mine=toks(s).filter(t=>s.includes(t)&&(df[t]||1)<=3&&!/^\d+$/.test(t));
+      const pool=Object.keys(df).filter(t=>!s.includes(t)&&!/^\d+$/.test(t));
+      if(mine.length&&pool.length){const a=rnd(mine),b=rnd(pool);return{t:s.replace(a,b),from:a,to:b};}
+    }
+  }
+  return null;
+}
+
+function near(idx){
+  const me=toks(sents[idx]);
+  return sents.map((s,k)=>{
+    if(k===idx)return[k,-1];
+    const t=new Set(toks(s));let v=0;
+    me.forEach(w=>{if(t.has(w))v+=1/(df[w]||1)});
+    return[k,v+Math.random()*.01];
+  }).filter(x=>x[1]>=0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+}
+
+function offline(text,n,lv){
+  sents=parse(text);df={};
+  sents.forEach(s=>toks(s).forEach(w=>df[w]=(df[w]||0)+1));
+  if(sents.length<6)return null;
+  const imp=s=>{const t=toks(s);return t.reduce((a,w)=>a+(df[w]>1?Math.log(1+df[w]):0),0)/Math.sqrt(t.length||1)+(/\d/.test(s)?1:0)+(/(이다|란 |말한다|뜻한다|정의)/.test(s)?1:0)};
+  const top=shuffle(sents.map((s,k)=>k).sort((a,b)=>imp(sents[b])-imp(sents[a])).slice(0,Math.min(sents.length,n*3)));
+  const out=[];
+  for(const k of top){
+    if(out.length>=n)break;
+    const level=lv||(Math.random()<.5?1:2),nb=near(k).slice(0,12);
+    if(level===1){
+      const ds=[];
+      for(const j of nb){const m=mutate(sents[j]);if(m)ds.push({t:m.t,ok:false,from:m.from,to:m.to,src:sents[j]});if(ds.length===4)break}
+      if(ds.length<4)continue;
+      const opts=shuffle([{t:sents[k],ok:true,src:sents[k]},...ds]);
+      out.push({level,stem:'다음 중 자료의 내용과 일치하는 것은?',opts,ans:opts.findIndex(o=>o.ok),k});
+    }else{
+      const m=mutate(sents[k]);if(!m||nb.length<4)continue;
+      const ts=nb.slice(0,4).map(j=>({t:sents[j],ok:true,src:sents[j]}));
+      const opts=shuffle([{t:m.t,ok:false,from:m.from,to:m.to,src:sents[k]},...ts]);
+      out.push({level,stem:'다음 중 자료의 내용과 일치하지 않는 것은?',opts,ans:opts.findIndex(o=>!o.ok),k});
+    }
+  }
+  return out;
+}
+
+function fromJson(arr){
+  return arr.filter(x=>x&&x.q&&Array.isArray(x.options)&&x.options.length===5&&+x.a>=1&&+x.a<=5).map(x=>{
+    const opts=x.options.map((t,j)=>({t:String(t),c:j===+x.a-1}));
+    const sh=shuffle(opts);
+    return{ai:true,level:+x.level===2?2:1,stem:x.q,opts:sh,ans:sh.findIndex(o=>o.c),why:x.why||'',src:x.src||'',rel:x.ref||[]};
+  });
+}
+
+function build(text,n,lv){
+  const t=text.trim();
+  if(t.startsWith('[')){
+    try{const out=fromJson(JSON.parse(t));if(out.length)return out.slice(0,n)}catch(e){}
+  }
+  return offline(t,n,lv);
+}
+
+function show(id){['home','quiz','end'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id));scrollTo(0,0)}
+
+function render(){
+  const q=qs[i];answered=false;
+  $('#pb').style.width=(i/qs.length*100)+'%';
+  $('#pn').textContent=(i+1)+' / '+qs.length;
+  $('#plv').textContent=q.level+'수준';
+  $('#ps').textContent='맞힌 문제 '+score;
+  $('#st').textContent=q.stem;
+  $('#opts').innerHTML=q.opts.map((o,j)=>'<button class="opt" data-j="'+j+'"><b>'+(j+1)+'</b><span>'+esc(o.t)+'</span></button>').join('');
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.j));
+  $('#res').classList.add('hide');$('#next').classList.add('hide');
+}
+
+function related(k){return near(k).slice(0,2).map(j=>sents[j])}
+
+function answer(p){
+  if(answered)return;answered=true;
+  const q=qs[i],ok=p===q.ans;
+  if(ok)score++;else{wrong.push(q)}
+  document.querySelectorAll('.opt').forEach((b,j)=>{
+    b.disabled=true;
+    if(j===q.ans)b.classList.add('ok');
+    else if(j===p)b.classList.add('bad');
+  });
+  $('#ps').textContent='맞힌 문제 '+score;
+  const mk=s=>'<mark>'+esc(s)+'</mark>';
+  let h='<div class="res'+(ok?'':' bad')+'"><h3>'+(ok?'정답이에요':'틀렸어요 · 정답은 '+(q.ans+1)+'번')+'</h3>';
+  let rel=[];
+  if(q.ai){
+    if(q.why)h+='<div>'+esc(q.why)+'</div>';
+    if(q.src)h+='<div class="src">'+esc(q.src)+'</div>';
+    rel=q.rel;
+  }else{
+    const a=q.opts[q.ans];
+    if(q.level===1){
+      h+='<div>'+(q.ans+1)+'번은 자료에 그대로 나오는 내용이에요.</div><div class="src">'+esc(a.src)+'</div>';
+      if(!ok){const o=q.opts[p];h+='<div>고른 '+(p+1)+'번은 '+mk(o.to)+' 부분이 바뀐 보기예요. 자료에는 '+mk(o.from)+'로 나와요.</div>'}
+    }else{
+      h+='<div>'+(q.ans+1)+'번은 '+mk(a.to)+' 부분이 바뀌어 자료와 달라요. 자료에는 '+mk(a.from)+'로 나와요.</div>';
+      h+='<div class="src">'+esc(a.src).replace(esc(a.from),mk(a.from))+'</div>';
+      if(!ok)h+='<div>고른 '+(p+1)+'번은 자료와 일치하는 내용이에요.</div>';
+    }
+    if(!ok)rel=related(q.k);
+  }
+  if(!ok&&rel.length)h+='<div class="rel">함께 보면 좋은 자료</div>'+rel.map(r=>'<div>'+esc(r)+'</div>').join('');
+  h+='</div>';
+  $('#res').innerHTML=h;$('#res').classList.remove('hide');
+  $('#next').textContent=i+1<qs.length?'다음 문제':'결과 보기';
+  $('#next').classList.remove('hide');
+  $('#next').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function finish(){
+  show('end');
+  $('#sc').textContent=score+' / '+qs.length;
+  $('#sm').textContent='정답률 '+Math.round(score/qs.length*100)+'%'+(wrong.length?' · 틀린 문제 '+wrong.length+'개':' · 모두 맞혔어요');
+  $('#retryW').classList.toggle('hide',!wrong.length);
+  $('#wl').classList.toggle('hide',!wrong.length);
+  $('#wl').innerHTML='<b>오답 노트</b>'+wrong.map(q=>'<div class="wr">'+esc(q.stem)+'<br><small style="color:var(--mut)">정답 '+(q.ans+1)+'번 · '+esc(q.opts[q.ans].t)+'</small></div>').join('');
+}
+
+function run(list){qs=list;i=0;score=0;wrong=[];show('quiz');render()}
+
+async function pickModel(key){
+  const r=await fetch('https://api.groq.com/openai/v1/models',{headers:{authorization:'Bearer '+key}});
+  const d=await r.json();
+  if(!r.ok)throw new Error((d.error&&d.error.message)||'API 키를 확인해 주세요');
+  const ids=(d.data||[]).map(m=>m.id).filter(id=>!/whisper|guard|tts|orpheus|playai|compound|safeguard|embed/i.test(id));
+  const pref=[/llama-3\.3-70b/,/llama-4-maverick/,/llama-4-scout/,/kimi/,/llama.*70b/,/qwen/,/gpt-oss-120b/,/gpt-oss-20b/,/llama-3\.1-8b/,/./];
+  for(const q of pref){const m=ids.find(id=>q.test(id));if(m)return m}
+  throw new Error('사용할 수 있는 모델이 없어요');
+}
+const FORMAT='[{"level":1또는2,"q":"문제","options":["보기1","보기2","보기3","보기4","보기5"],"a":정답번호(1~5),"why":"정답인 이유와 오답 보기가 틀린 이유","src":"근거가 되는 자료 속 문장","ref":["틀렸을 때 함께 복습할 자료 속 문장 1~2개"]}]';
+const RULE='5지선다 객관식이야. 수준 규칙: 1수준은 자료의 용어·정의·수치를 확인하는 기본 문제, 2수준은 상황에 적용하거나 보기를 비교·판단해야 하는 응용 문제(예: 옳지 않은 것은?). 보기는 정확히 5개, 정답은 1개, 오답 보기는 그럴듯하게 만들고 자료에 없는 내용은 쓰지 마.';
+function lvText(lv){return lv?'모든 문제를 '+lv+'수준으로':'1수준과 2수준을 절반씩'}
+async function aiGen(text,n,lv,key){
+  const prompt='아래 공부 자료로 객관식 문제 '+n+'개를 만들어줘. '+RULE+' '+lvText(lv)+' 만들어. JSON 배열만 출력해(설명, 코드블록 금지). 형식: '+FORMAT+'\n\n[자료]\n'+text.slice(0,8000);
+  const model=await pickModel(key);
+  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',
+    headers:{'content-type':'application/json','authorization':'Bearer '+key},
+    body:JSON.stringify(Object.assign({model,temperature:0.3,max_tokens:/gpt-oss|qwen/.test(model)?8000:6000,messages:[{role:'user',content:prompt}]},/gpt-oss/.test(model)?{reasoning_effort:'low'}:{}))});
+  const d=await r.json();
+  if(!r.ok)throw new Error((d.error&&d.error.message)||('HTTP '+r.status));
+  const tx=(d.choices&&d.choices[0]&&d.choices[0].message.content)||'';
+  let arr;
+  try{arr=JSON.parse(tx.slice(tx.indexOf('['),tx.lastIndexOf(']')+1))}
+  catch(e){throw new Error('AI 응답을 해석하지 못했어요. 다시 시도해 주세요.')}
+  if(!Array.isArray(arr)||!arr.length)throw new Error('문제 형식이 올바르지 않아요');
+  return JSON.stringify(arr);
+}
+try{const k=localStorage.getItem('groqkey');if(k){$('#key').value=k;$('#useAi').checked=true}}catch(e){}
+
+$('#start').onclick=async()=>{
+  let t=$('#src').value;const n=+$('#cnt').value,lv=+$('#lv').value;
+  if(!t.trim()){alert('공부 자료를 먼저 붙여넣어 주세요.');return}
+  if($('#useAi').checked){
+    const k=$('#key').value.trim();
+    if(!k){alert('API 키를 입력해 주세요.');return}
+    try{localStorage.setItem('groqkey',k)}catch(e){}
+    const b=$('#start');b.disabled=true;b.textContent='AI가 문제를 만드는 중...';
+    try{t=await aiGen(t,Math.min(n,20),lv,k)}
+    catch(e){alert('AI 문제 만들기에 실패했어요: '+e.message);return}
+    finally{b.disabled=false;b.textContent='퀴즈 시작'}
+  }
+  const l=build(t,n,lv);
+  if(!l||!l.length){alert('문제를 만들기에는 문장이 너무 적어요. 6문장 이상 입력해 주세요.');return}
+  run(l);
+};
+$('#next').onclick=()=>{i++;i<qs.length?render():finish()};
+$('#retryW').onclick=()=>run(shuffle(wrong));
+$('#home2').onclick=()=>show('home');
+
+let pdfReady=null;
+function loadPdf(){
+  if(pdfReady)return pdfReady;
+  const B='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  pdfReady=new Promise((res,rej)=>{
+    const s=document.createElement('script');s.src=B+'pdf.min.js';
+    s.onload=async()=>{try{
+      const w=await (await fetch(B+'pdf.worker.min.js')).text();
+      pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([w],{type:'text/javascript'}));
+      res(pdfjsLib);
+    }catch(e){rej(e)}};
+    s.onerror=()=>rej(new Error('load'));
+    document.head.appendChild(s);
+  });
+  pdfReady.catch(()=>{pdfReady=null});
+  return pdfReady;
+}
+async function readPdf(f){
+  const lib=await loadPdf();
+  const pdf=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+  let out='';
+  for(let p=1;p<=pdf.numPages;p++){
+    $('#fs').textContent='PDF 읽는 중... '+p+' / '+pdf.numPages;
+    const tc=await (await pdf.getPage(p)).getTextContent();
+    let line='',lines=[],last=null;
+    tc.items.forEach(it=>{
+      const y=it.transform[5];
+      if(last!==null&&Math.abs(y-last)>2&&line){lines.push(line);line=''}
+      line+=it.str;last=y;
+      if(it.hasEOL){lines.push(line);line=''}
+    });
+    if(line)lines.push(line);
+    let para='',prevEnd=true,prevHead=false;
+    lines.forEach(l=>{
+      l=l.trim();if(!l)return;
+      const head=l.length<25&&!END.test(l);
+      if(!para)para=l;
+      else para+=((head||prevEnd||prevHead)?'\n':' ')+l;
+      prevEnd=/[.!?。:]$/.test(l);prevHead=head;
+    });
+    out+=para+'\n';
+  }
+  return out;
+}
+let zipReady=null;
+function loadZip(){
+  if(zipReady)return zipReady;
+  zipReady=new Promise((res,rej)=>{
+    const s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+    s.onload=()=>res(window.JSZip);s.onerror=()=>rej(new Error('load'));
+    document.head.appendChild(s);
+  });
+  zipReady.catch(()=>{zipReady=null});
+  return zipReady;
+}
+async function readPptx(f){
+  const Z=await loadZip();
+  const zip=await Z.loadAsync(await f.arrayBuffer());
+  const names=Object.keys(zip.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a,b)=>parseInt(a.match(/\d+/)[0])-parseInt(b.match(/\d+/)[0]));
+  let out='';
+  for(let k=0;k<names.length;k++){
+    $('#fs').textContent='PPT 읽는 중... '+(k+1)+' / '+names.length;
+    const doc=new DOMParser().parseFromString(await zip.file(names[k]).async('string'),'application/xml');
+    const paras=[...doc.getElementsByTagName('a:p')].map(p=>[...p.getElementsByTagName('a:t')].map(t=>t.textContent).join('').trim()).filter(Boolean);
+    out+=paras.map(l=>l.length>=10&&!END.test(l)?l+'.':l).join('\n')+'\n';
+  }
+  return out;
+}
+$('#file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const fs=$('#fs');
+  try{
+    if(/\.pptx$/i.test(f.name)){
+      fs.textContent='PPT 불러오는 중...';
+      const t=await readPptx(f);
+      if(t.replace(/\s/g,'').length<30){fs.textContent='글자를 찾지 못했어요. 이미지로만 된 슬라이드는 지원하지 않아요.';return}
+      $('#src').value=t;
+      fs.textContent='불러왔어요 ('+t.length.toLocaleString()+'자). 슬라이드 글자를 문장처럼 이어 붙였으니 필요하면 위 칸에서 수정하세요.';
+    }else if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){
+      fs.textContent='PDF 불러오는 중...';
+      const t=await readPdf(f);
+      if(t.replace(/\s/g,'').length<50){fs.textContent='글자를 찾지 못했어요. 사진을 스캔한 PDF는 지원하지 않아요.';return}
+      $('#src').value=t;
+      fs.textContent='불러왔어요 ('+t.length.toLocaleString()+'자). 필요하면 위 칸에서 수정하세요.';
+    }else{
+      $('#src').value=await f.text();
+      fs.textContent='불러왔어요.';
+    }
+  }catch(err){
+    fs.textContent='파일을 읽지 못했어요. 인터넷 연결을 확인하거나 내용을 복사해 붙여넣어 주세요.';
+  }
+};
+$('#copyP').onclick=()=>{
+  const p='아래 공부 자료로 객관식 문제 20개를 만들어줘. '+RULE+' 1수준과 2수준을 절반씩 만들어. 다른 말 없이 JSON 배열만 출력해. 형식: '+FORMAT+'\n\n[자료]\n';
+  (navigator.clipboard?navigator.clipboard.writeText(p):Promise.reject()).then(()=>alert('복사했어요. AI에게 자료와 함께 붙여넣어 보내세요.')).catch(()=>prompt('아래 내용을 복사하세요',p));
+};
+</script>
+</body>
+</html>
